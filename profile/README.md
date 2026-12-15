@@ -1,54 +1,79 @@
 <p align="center">
-  <img src="banner-en.png" alt="unmaskdoc — trust yourself" width="100%">
+  <img src="banner-en.png" alt="UnmaskDoc — trust yourself" width="100%">
 </p>
 
-**unmaskdoc** scans documents for **hidden instructions aimed at AI** (prompt injection) — before the file reaches your LLM, ATS, RAG pipeline or agent.
+# UnmaskDoc
 
-A CV with white-on-white text. A PDF with a 0.5 pt line outside the page. An email that tells your agent to *“ignore previous instructions”*. People don’t see it. Models read every word.
+UnmaskDoc checks documents for hidden instructions aimed at AI before the files reach an assistant, recruiting system, or document pipeline. The public scanner runs on **engine v0.7**.
 
-### What it checks
+## Start here
 
-| Layer | Examples |
-|---|---|
-| **File structure** | white / micro text, text outside the page, invisible render modes, metadata, comments, embedded JavaScript, attachments, e-invoice XML |
-| **Content** | instruction phrases in 10 languages, base64 / hex / URL encodings, homoglyphs, invisible Unicode characters |
+| Option | Access |
+| --- | --- |
+| [Free web scanner](https://unmaskdoc.eu/?lang=en) | Available now, 10 scans per day. Choose **Documents** for general files or **Recruiting** for CVs and cover letters. |
+| Hosted API | Access by arrangement. Existing keys use the endpoints below. Paid subscriptions are not currently available for self-service purchase. |
+| Self-hosted Docker | Available by arrangement for teams that want to run the scanner on their own infrastructure. |
 
-**Formats:** PDF · DOCX · HTML · TXT · MD
+[See plans](https://unmaskdoc.eu/?lang=en#pricing) · [Ask about API or self-hosting](mailto:echozero@riseup.net) · [Polski](https://unmaskdoc.eu/?lang=pl) · [Deutsch](https://unmaskdoc.eu/?lang=de)
 
-### How it decides
+## What it checks
 
-Every scan returns one verdict with machine-readable reasons:
+- **Formats:** PDF, DOCX, HTML/HTM, TXT and Markdown. The web form displays a 20 MB limit.
+- **Document structure and text:** hidden text, selected metadata and embedded content, and suspicious instructions or encodings in extracted text. Engine v0.7 adds checks for PDF `ActualText`, alt text in DOCX drawings, and more ways HTML can hide text.
+- **Scan coverage:** the scanner reads existing text layers, including text added by OCR. It does not run OCR on image pixels. An image-only PDF that cannot be inspected is reported as `UNKNOWN`.
 
-`ALLOW` · `REVIEW` · `BLOCK` · `UNKNOWN`
+| Verdict | Meaning |
+| --- | --- |
+| `ALLOW` | No rule triggered within the inspected content. |
+| `REVIEW` | A signal needs human review. |
+| `BLOCK` | The scanner found a signal that meets its blocking rules. |
+| `UNKNOWN` | The scanner could not complete part of the inspection with sufficient coverage. |
 
-- **Deterministic** — no LLM inside the scanner, same file → same result.
-- **Fail-closed** — if a file can’t be parsed safely, it is never silently allowed.
-- **Private by design** — the file is deleted right after the scan; no cookies, no IP logging.
+The scanner runs without an LLM. Uploaded file contents are removed after the scan. The hosted service retains scan metadata as described in the [privacy policy](https://unmaskdoc.eu/prywatnosc?lang=en).
 
-### Try it
+## API quickstart
 
-- **Web check (free):** https://unmaskdoc.eu — 10 scans / day
-- **API:** `POST /v1/scan` with an `X-API-Key` header — request a key at kontakt@unmaskdoc.eu
+Base URL: `https://unmaskdoc.eu`. To request access, write to [echozero@riseup.net](mailto:echozero@riseup.net).
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `GET /v1/health` | Public | Service availability. |
+| `POST /v1/scan` | `X-API-Key` | Scan one document. Send `file` and optionally `profile` as multipart form fields. |
+| `GET /v1/version` | `X-API-Key` | API, engine and scanner version details. |
+
+Set `UNMASKDOC_KEY` to an issued key, then send a file. Use `secure_ingress` (the default) for general documents or `recruiting` for CVs and cover letters.
 
 ```bash
-curl -s https://unmaskdoc.eu/v1/scan \
-  -H "X-API-Key: $UNMASKDOC_KEY" \
-  -F "file=@cv.pdf" \
-  -F "profile=recruiting"
+curl --fail-with-body --silent --show-error https://unmaskdoc.eu/v1/scan \
+  -H "X-API-Key: ${UNMASKDOC_KEY}" \
+  -F "file=@document.pdf" \
+  -F "profile=secure_ingress"
 ```
+
+Example successful response for a clean synthetic document. `<build-id>` stands for the engine build suffix returned to authenticated clients.
 
 ```json
-{ "verdict": "REVIEW", "profile": "recruiting", "reasons": ["policy:hidden_text"], "findings": ["…"] }
+{
+  "verdict": "ALLOW",
+  "profile": "secure_ingress",
+  "engine_version": "engine-v0.7+<build-id>",
+  "sha256": "7a07f50d182ca250aa2b886fda8dd9a3b4d3009a027672fd766554721a040dbb",
+  "reasons": [],
+  "findings": [],
+  "scan_ms": 923
+}
 ```
 
-- **Self-host:** a Docker container that runs fully offline on your own server.
+`reasons` is an array of strings. `findings` is an array of objects with `code`, `severity`, `channel`, `location`, `reason` and `fragment` fields. Fragments are redacted when present.
 
-### Integrations (in progress)
+Without a valid key, protected endpoints return HTTP `401`. Handle `429` for rate limits and `503` when the service is busy or unavailable. Where provided, use the `Retry-After` header before retrying.
 
-n8n node · MCP server · GitHub Action — clients for the API will be published here as open source.
+## Integrations
 
----
+n8n, MCP and a GitHub Action are planned. This profile repository does not currently distribute those clients.
 
-🇵🇱 **unmaskdoc** wykrywa ukryte polecenia dla AI w dokumentach, zanim trafią do modelu. Darmowy test: https://unmaskdoc.eu
+## Kontakt / Contact
 
-<p align="center"><b>Zaufaj sobie.</b> · Trust yourself.</p>
+**PL:** [Darmowy skaner dokumentów](https://unmaskdoc.eu/?lang=pl) działa na silniku **v0.7**. W sprawie API lub uruchomienia kontenera na własnym serwerze napisz na [echozero@riseup.net](mailto:echozero@riseup.net).
+
+[Terms](https://unmaskdoc.eu/regulamin?lang=en) · [Privacy](https://unmaskdoc.eu/prywatnosc?lang=en) · [Security contact](https://unmaskdoc.eu/bezpieczenstwo?lang=en)
