@@ -14,7 +14,7 @@ UnmaskDoc checks documents for hidden instructions aimed at AI before the files 
 | Hosted API | Access by arrangement. Existing keys use the endpoints below. Paid subscriptions are not currently available for self-service purchase. |
 | Self-hosted Docker | Available by arrangement for teams that want to run the scanner on their own infrastructure. |
 
-[See plans](https://unmaskdoc.eu/?lang=en#pricing) · [Ask about API or self-hosting](mailto:echozero@riseup.net) · [Polski](https://unmaskdoc.eu/?lang=pl) · [Deutsch](https://unmaskdoc.eu/?lang=de)
+[See plans](https://unmaskdoc.eu/?lang=en#pricing) · [Ask about API or self-hosting](mailto:kontakt@unmaskdoc.eu) · [Polski](https://unmaskdoc.eu/?lang=pl) · [Deutsch](https://unmaskdoc.eu/?lang=de)
 
 ## What it checks
 
@@ -33,7 +33,7 @@ The scanner runs without an LLM. Uploaded file contents are removed after the sc
 
 ## API quickstart
 
-Base URL: `https://unmaskdoc.eu`. To request access, write to [echozero@riseup.net](mailto:echozero@riseup.net).
+Base URL: `https://unmaskdoc.eu`. To request access, write to [kontakt@unmaskdoc.eu](mailto:kontakt@unmaskdoc.eu).
 
 | Method and path | Access | Purpose |
 | --- | --- | --- |
@@ -74,6 +74,6 @@ n8n, MCP and a GitHub Action are planned. This profile repository does not curre
 
 ## Kontakt / Contact
 
-**PL:** [Darmowy skaner dokumentów](https://unmaskdoc.eu/?lang=pl) działa na silniku **v0.7**. W sprawie API lub uruchomienia kontenera na własnym serwerze napisz na [echozero@riseup.net](mailto:echozero@riseup.net).
+**PL:** [Darmowy skaner dokumentów](https://unmaskdoc.eu/?lang=pl) działa na silniku **v0.7**. W sprawie API lub uruchomienia kontenera na własnym serwerze napisz na [kontakt@unmaskdoc.eu](mailto:kontakt@unmaskdoc.eu).
 
 [Terms](https://unmaskdoc.eu/regulamin?lang=en) · [Privacy](https://unmaskdoc.eu/prywatnosc?lang=en) · [Security contact](https://unmaskdoc.eu/bezpieczenstwo?lang=en)
